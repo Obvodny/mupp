@@ -1,5 +1,5 @@
 # Mupp is a command line email client based on Python.
-# Copyright (C) 2026  <name of author>
+# Copyright (C) 2026  Obvodny
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
