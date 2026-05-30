@@ -30,38 +30,40 @@ def main() -> int:
     parser.add_argument(
         '-f', '--from',
         dest='from_address', required=True, metavar='ADDRESS',
-        help='Sender email address (e.g. alice@example.com)',
+        help='Sender email address (e.g. alice@example.com).',
     )
     parser.add_argument(
         '-t', '--to',
         dest='to_address', required=True, metavar='ADDRESS',
-        help='Recipient email address (e.g. bob@example.com)'
+        help='Recipient email address (e.g. bob@example.com).'
     )
 
     parser.add_argument(
         '--host',
         required=True,
-        help='SMTP server hostname or IP (e.g. smtp.example.com)'
+        help='SMTP server hostname or IP (e.g. smtp.example.com).'
     )
     parser.add_argument(
         '--login',
         action=argparse.BooleanOptionalAction, default=True,
-        help='Authenticate with the SMTP server (default: --login)',
+        help='Authenticate with the SMTP server. '
+             'Use --no-login to skip authentication. (default: --login)',
     )
     parser.add_argument(
         '--user',
         default='',
-        help='Username for SMTP authentication. defaults to the local part of --from-address (before @)',
+        help='Username for SMTP authentication. '
+             'Defaults to the local part of --from-address (before @).',
     )
     parser.add_argument(
         '--subject',
         default='',
-        help='Email subject line'
+        help='Email subject line.'
     )
     parser.add_argument(
         '--content',
         default='',
-        help='Email body content'
+        help='Email body content.'
     )
 
     args = parser.parse_args()
