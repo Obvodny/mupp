@@ -23,24 +23,48 @@ from mupp.send import send
 def main() -> int:
     parser = argparse.ArgumentParser(
         prog='mupp',
-        description='A simple script to send e-mail for you.',
+        description='Send emails from command line.',
+        epilog='example: mupp -f alice@example.com -t bob@example.com '
+               '--host smtp.example.com --subject Hello --content "Hi Bob"',
     )
-    parser.add_argument('-f', '--from-address', default='', required=True)
-    parser.add_argument('-t', '--to-address', default='', required=True)
+    parser.add_argument(
+        '-f', '--from',
+        dest='from_address', required=True, metavar='ADDRESS',
+        help='Sender email address (e.g. alice@example.com)',
+    )
+    parser.add_argument(
+        '-t', '--to',
+        dest='to_address', required=True, metavar='ADDRESS',
+        help='Recipient email address (e.g. bob@example.com)'
+    )
 
-    parser.add_argument('--host', default='')
-    parser.add_argument('--login', dest='login', action='store_true')
-    parser.add_argument('--no-login', dest='login', action='store_false')
-    parser.set_defaults(login=True)
-    parser.add_argument('--user', default='')
-
-    parser.add_argument('--subject', default='')
-    parser.add_argument('--content', default='')
+    parser.add_argument(
+        '--host',
+        required=True,
+        help='SMTP server hostname or IP (e.g. smtp.example.com)'
+    )
+    parser.add_argument(
+        '--login',
+        action=argparse.BooleanOptionalAction, default=True,
+        help='Authenticate with the SMTP server (default: --login)',
+    )
+    parser.add_argument(
+        '--user',
+        default='',
+        help='Username for SMTP authentication. defaults to the local part of --from-address (before @)',
+    )
+    parser.add_argument(
+        '--subject',
+        default='',
+        help='Email subject line'
+    )
+    parser.add_argument(
+        '--content',
+        default='',
+        help='Email body content'
+    )
 
     args = parser.parse_args()
-
-    if not args.host:
-        args.host = args.from_address.split('@')[-1]
 
     if not args.user:
         args.user = args.from_address.split('@')[0]
