@@ -37,11 +37,9 @@ def send(
     message['From'] = from_address
     message['To'] = to_address
 
-    server = smtplib.SMTP(host)
-    if login:
-        password = getpass.getpass(prompt='Enter your password: ')
-        server.login(user, password)
-
-    server.send_message(message)
-    server.quit()
+    with smtplib.SMTP(host) as server
+        if login:
+            password = getpass.getpass(prompt='Enter your password: ')
+            server.login(user, password)
+        server.send_message(message)
 
