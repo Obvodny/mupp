@@ -1,63 +1,65 @@
 import unittest
-import smtplib
 from unittest.mock import patch, MagicMock
+
+import email
+import smtplib
 
 import mupp.send
 
-class TestSend(unittest.TestCase):
+class TestBuildMessage(unittest.TestCase):
 
-    @patch('mupp.send.getpass.getpass', return_value='mocked_password')
-    @patch('mupp.send.smtplib.SMTP')
-    def test_send_with_login(self, mock_smtp_class, mock_getpass):
-        mock_server = mock_smtp_class.return_value
-        mock_server.__enter__.return_value = mock_server
-
-        mupp.send.send(
+    def test_basic(self):
+        message = mupp.send.build_message(
             from_address='alice@example.com',
             to_address='bob@example.com',
             subject='Hello',
-            content='Hi Bob!',
+            content='Hi Bob',
+        )
+        self.assertEqual(message['Subject'], 'Hello')
+        self.assertEqual(message['From'], 'alice@example.com')
+        self.assertEqual(message['To'], 'bob@example.com')
+        self.assertEqual(message.get_content(), 'Hi Bob\n')
+
+
+class TestSendViaSmtpNonIncr(unittest.TestCase):
+
+    @patch('mupp.send.smtplib.SMTP')
+    def test_send_with_login(self, mock_smtp_class):
+        mock_server = mock_smtp_class.return_value
+        mock_server.__enter__.return_value = mock_server
+
+        message = email.message.EmailMessage()
+
+        mupp.send.send_via_smtp(
+            message=message,
             host='smtp.example.com',
             login=True,
             user='alice',
+            password='mocked_password',
         )
 
         mock_smtp_class.assert_called_once_with('smtp.example.com')
 
-        mock_getpass.assert_called_once_with(prompt="Enter your password: ")
-
         mock_server.login.assert_called_once_with('alice', 'mocked_password')
+        mock_server.send_message.assert_called_once_with(message)
 
-        mock_server.send_message.assert_called_once()
-        sent_msg = mock_server.send_message.call_args[0][0]
-        self.assertEqual(sent_msg['Subject'], 'Hello')
-        self.assertEqual(sent_msg['From'], 'alice@example.com')
-        self.assertEqual(sent_msg['To'], 'bob@example.com')
-
-    @patch('mupp.send.getpass.getpass', return_value='mocked_password')
     @patch('mupp.send.smtplib.SMTP')
-    def test_send_with_no_login(self, mock_smtp_class, mock_getpass):
+    def test_send_with_no_login(self, mock_smtp_class):
         mock_server = mock_smtp_class.return_value
         mock_server.__enter__.return_value = mock_server
 
-        mupp.send.send(
-            from_address='alice@example.com',
-            to_address='bob@example.com',
-            subject='Hello',
-            content='Hi Bob!',
+        message = email.message.EmailMessage()
+
+        mupp.send.send_via_smtp(
+            message=message,
             host='smtp.example.com',
             login=False,
             user='alice',
+            password='',
         )
 
         mock_smtp_class.assert_called_once_with('smtp.example.com')
 
-        mock_getpass.assert_not_called()
         mock_server.login.assert_not_called()
-
-        mock_server.send_message.assert_called_once()
-        sent_msg = mock_server.send_message.call_args[0][0]
-        self.assertEqual(sent_msg['Subject'], 'Hello')
-        self.assertEqual(sent_msg['From'], 'alice@example.com')
-        self.assertEqual(sent_msg['To'], 'bob@example.com')
+        mock_server.send_message.assert_called_once_with(message)
 

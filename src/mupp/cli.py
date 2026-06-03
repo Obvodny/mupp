@@ -17,8 +17,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import argparse
+import getpass
 
-from mupp.send import send
+import mupp.send
 
 def main() -> int:
     parser = argparse.ArgumentParser(
@@ -71,8 +72,22 @@ def main() -> int:
     if not args.user:
         args.user = args.from_address.split('@')[0]
 
-    send(args.from_address, args.to_address, args.subject, args.content,
-         args.host, args.login, args.user)
+    message = mupp.send.build_message(
+        from_address=args.from_address,
+        to_address=args.to_address,
+        subject=args.subject,
+        content=args.content,
+    )
+
+    password = getpass.getpass(prompt='Enter your password: ')
+
+    mupp.send.send_via_smtp(
+        message=message,
+        host=args.host,
+        login=args.login,
+        user=args.user,
+        password=password,
+    )
 
     return 0
 

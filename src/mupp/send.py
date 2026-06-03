@@ -17,19 +17,16 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import email
-import getpass
 import smtplib
 
-def send(
+
+def build_message(
         from_address: str,
         to_address: str,
-        subject: str,
-        content: str,
-        host: str, 
-        login: bool,
-        user: str,
-    ) -> None:
-
+        subject: str = '',
+        content: str = '',
+    ) -> email.message.EmailMessage:
+ 
     message = email.message.EmailMessage()
     message.set_content(content)
 
@@ -37,9 +34,19 @@ def send(
     message['From'] = from_address
     message['To'] = to_address
 
+    return message
+
+
+def send_via_smtp(
+        message: email.message.EmailMessage,
+        host: str, 
+        login: bool,
+        user: str = '',
+        password: str = '',
+    ) -> None:
+
     with smtplib.SMTP(host) as server:
         if login:
-            password = getpass.getpass(prompt='Enter your password: ')
             server.login(user, password)
         server.send_message(message)
 
