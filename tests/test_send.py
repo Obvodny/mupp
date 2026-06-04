@@ -23,10 +23,14 @@ class TestBuildMessage(unittest.TestCase):
 
 class TestSendViaSmtpNonIncr(unittest.TestCase):
 
-    @patch('mupp.send.smtplib.SMTP')
-    def test_send_with_login(self, mock_smtp_class):
-        mock_server = mock_smtp_class.return_value
-        mock_server.__enter__.return_value = mock_server
+    def setUp(self):
+        patcher_smtp_class = patch('smtplib.SMTP')
+        self.mock_smtp_class = patcher_smtp_class.start()
+        self.mock_server = self.mock_smtp_class.return_value
+        self.mock_server.__enter__.return_value = self.mock_server
+        self.addCleanup(patcher_smtp_class.stop)
+
+    def test_send_with_login(self):
 
         message = email.message.EmailMessage()
 
@@ -38,15 +42,14 @@ class TestSendViaSmtpNonIncr(unittest.TestCase):
             password='mocked_password',
         )
 
-        mock_smtp_class.assert_called_once_with('smtp.example.com')
+        self.mock_smtp_class.assert_called_once_with('smtp.example.com')
 
-        mock_server.login.assert_called_once_with('alice', 'mocked_password')
-        mock_server.send_message.assert_called_once_with(message)
+        self.mock_server.login.assert_called_once_with(
+            'alice', 'mocked_password'
+        )
+        self.mock_server.send_message.assert_called_once_with(message)
 
-    @patch('mupp.send.smtplib.SMTP')
-    def test_send_with_no_login(self, mock_smtp_class):
-        mock_server = mock_smtp_class.return_value
-        mock_server.__enter__.return_value = mock_server
+    def test_send_with_no_login(self):
 
         message = email.message.EmailMessage()
 
@@ -58,8 +61,8 @@ class TestSendViaSmtpNonIncr(unittest.TestCase):
             password='',
         )
 
-        mock_smtp_class.assert_called_once_with('smtp.example.com')
+        self.mock_smtp_class.assert_called_once_with('smtp.example.com')
 
-        mock_server.login.assert_not_called()
-        mock_server.send_message.assert_called_once_with(message)
+        self.mock_server.login.assert_not_called()
+        self.mock_server.send_message.assert_called_once_with(message)
 

@@ -5,15 +5,25 @@ import email
 
 import mupp.cli
 
-class TestMainNonIncr(unittest.TestCase)::w
+class TestMainNonIncr(unittest.TestCase):
 
-    @patch('mupp.send.build_message')
-    @patch('mupp.cli.getpass.getpass', return_value='mock_password')
-    @patch('mupp.send.send_via_smtp')
-    def test_basic_args(self, mock_send, mock_getpass, mock_build):
-        message = email.message.EmailMessage()
-        mock_build.return_value = message
+    def setUp(self):
+        patcher_build_message = patch('mupp.send.build_message')
+        self.message = email.message.EmailMessage()
+        self.mock_build_message = patcher_build_message.start()
+        self.mock_build_message.return_value = self.message
+        self.addCleanup(patcher_build_message.stop)
 
+        patcher_getpass = patch('getpass.getpass')
+        self.mock_getpass = patcher_getpass.start()
+        self.mock_getpass.return_value = 'mock_password'
+        self.addCleanup(patcher_getpass.stop)
+
+        patcher_send_via_smtp = patch('mupp.send.send_via_smtp')
+        self.mock_send_via_smtp = patcher_send_via_smtp.start()
+        self.addCleanup(patcher_send_via_smtp.stop)
+
+    def test_basic_args(self):
         test_args = [
             'mupp',
             '-f', 'alice@example.com',
@@ -25,19 +35,19 @@ class TestMainNonIncr(unittest.TestCase)::w
         with patch('sys.argv', test_args):
             result = mupp.cli.main()
 
-        mock_build.assert_called_once_with(
+        self.mock_build_message.assert_called_once_with(
             from_address='alice@example.com',
             to_address='bob@example.com',
             subject='Hello',
             content='Hi Bob',
         )
 
-        mock_getpass.assert_called_once_with(
+        self.mock_getpass.assert_called_once_with(
             prompt='Enter your password: ',
         )
 
-        mock_send.assert_called_once_with(
-            message=message,
+        self.mock_send_via_smtp.assert_called_once_with(
+            message=self.message,
             host='smtp.example.com',
             login=True,
             user='alice',
@@ -46,12 +56,7 @@ class TestMainNonIncr(unittest.TestCase)::w
 
         self.assertEqual(result, 0)
 
-    @patch('mupp.send.build_message')
-    @patch('mupp.cli.getpass.getpass', return_value='mock_password')
-    @patch('mupp.send.send_via_smtp')
-    def test_basic_args_no_login(self, mock_send, mock_getpass, mock_build):
-        message = email.message.EmailMessage()
-        mock_build.return_value = message
+    def test_basic_args_no_login(self):
 
         test_args = [
             'mupp',
@@ -65,19 +70,19 @@ class TestMainNonIncr(unittest.TestCase)::w
         with patch('sys.argv', test_args):
             result = mupp.cli.main()
 
-        mock_build.assert_called_once_with(
+        self.mock_build_message.assert_called_once_with(
             from_address='alice@example.com',
             to_address='bob@example.com',
             subject='Hello',
             content='Hi Bob',
         )
 
-        mock_getpass.assert_called_once_with(
+        self.mock_getpass.assert_called_once_with(
             prompt='Enter your password: ',
         )
 
-        mock_send.assert_called_once_with(
-            message=message,
+        self.mock_send_via_smtp.assert_called_once_with(
+            message=self.message,
             host='smtp.example.com',
             login=False,
             user='alice',
@@ -87,13 +92,7 @@ class TestMainNonIncr(unittest.TestCase)::w
         self.assertEqual(result, 0)
 
 
-    @patch('mupp.send.build_message')
-    @patch('mupp.cli.getpass.getpass', return_value='mock_password')
-    @patch('mupp.send.send_via_smtp')
-    def test_full_args(self, mock_send, mock_getpass, mock_build):
-        message = email.message.EmailMessage()
-        mock_build.return_value = message
-
+    def test_full_args(self):
         test_args = [
             'mupp',
             '-f', 'alice@example.com',
@@ -107,19 +106,19 @@ class TestMainNonIncr(unittest.TestCase)::w
         with patch('sys.argv', test_args):
             result = mupp.cli.main()
 
-        mock_build.assert_called_once_with(
+        self.mock_build_message.assert_called_once_with(
             from_address='alice@example.com',
             to_address='bob@example.com',
             subject='Hello',
             content='Hi Bob',
         )
 
-        mock_getpass.assert_called_once_with(
+        self.mock_getpass.assert_called_once_with(
             prompt='Enter your password: ',
         )
 
-        mock_send.assert_called_once_with(
-            message=message,
+        self.mock_send_via_smtp.assert_called_once_with(
+            message=self.message,
             host='smtp.example.com',
             login=True,
             user='alice',
@@ -128,13 +127,7 @@ class TestMainNonIncr(unittest.TestCase)::w
 
         self.assertEqual(result, 0)
 
-    @patch('mupp.send.build_message')
-    @patch('mupp.cli.getpass.getpass', return_value='mock_password')
-    @patch('mupp.send.send_via_smtp')
-    def test_minimal_args(self, mock_send, mock_getpass, mock_build):
-        message = email.message.EmailMessage()
-        mock_build.return_value = message
-
+    def test_minimal_args(self):
         test_args = [
             'mupp',
             '-f', 'alice@example.com',
@@ -144,19 +137,19 @@ class TestMainNonIncr(unittest.TestCase)::w
         with patch('sys.argv', test_args):
             result = mupp.cli.main()
 
-        mock_build.assert_called_once_with(
+        self.mock_build_message.assert_called_once_with(
             from_address='alice@example.com',
             to_address='bob@example.com',
             subject='',
             content='',
         )
 
-        mock_getpass.assert_called_once_with(
+        self.mock_getpass.assert_called_once_with(
             prompt='Enter your password: ',
         )
 
-        mock_send.assert_called_once_with(
-            message=message,
+        self.mock_send_via_smtp.assert_called_once_with(
+            message=self.message,
             host='smtp.example.com',
             login=True,
             user='alice',
