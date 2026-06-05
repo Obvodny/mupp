@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mupp"
-version = "0.0.1"
+version = "0.0.2"
 description = "A command line email client"
 requires-python = ">=3.11"
 authors = [

@@ -18,6 +18,7 @@
 
 import argparse
 import getpass
+import importlib.metadata
 
 import mupp.send
 
@@ -27,6 +28,11 @@ def main() -> int:
         description='Send emails from command line.',
         epilog='example: mupp -f alice@example.com -t bob@example.com '
                '--host smtp.example.com --subject Hello --content "Hi Bob"',
+    )
+    parser.add_argument(
+        '-V', '--version',
+        action='version',
+        version=importlib.metadata.version('mupp'),
     )
     parser.add_argument(
         '-f', '--from',
