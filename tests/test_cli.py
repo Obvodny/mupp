@@ -16,7 +16,7 @@ class TestMainNonIncr(unittest.TestCase):
 
         patcher_getpass = patch('getpass.getpass')
         self.mock_getpass = patcher_getpass.start()
-        self.mock_getpass.return_value = 'mock_password'
+        self.mock_getpass.return_value = 'mocked_password'
         self.addCleanup(patcher_getpass.stop)
 
         patcher_send_via_smtp = patch('mupp.send.send_via_smtp')
@@ -49,15 +49,17 @@ class TestMainNonIncr(unittest.TestCase):
         self.mock_send_via_smtp.assert_called_once_with(
             message=self.message,
             host='smtp.example.com',
+            port=0,
+            ssl=True,
+            starttls=False,
             login=True,
             user='alice',
-            password='mock_password',
+            password='mocked_password',
         )
 
         self.assertEqual(result, 0)
 
-    def test_basic_args_no_login(self):
-
+    def test_basic_args_starttls(self):
         test_args = [
             'mupp',
             '-f', 'alice@example.com',
@@ -65,7 +67,7 @@ class TestMainNonIncr(unittest.TestCase):
             '--subject', 'Hello',
             '--content', 'Hi Bob',
             '--host', 'smtp.example.com',
-            '--no-login',
+            '--security', 'starttls',
         ]
         with patch('sys.argv', test_args):
             result = mupp.cli.main()
@@ -84,9 +86,12 @@ class TestMainNonIncr(unittest.TestCase):
         self.mock_send_via_smtp.assert_called_once_with(
             message=self.message,
             host='smtp.example.com',
-            login=False,
+            port=0,
+            ssl=False,
+            starttls=True,
+            login=True,
             user='alice',
-            password='mock_password',
+            password='mocked_password',
         )
 
         self.assertEqual(result, 0)
@@ -100,6 +105,8 @@ class TestMainNonIncr(unittest.TestCase):
             '--subject', 'Hello',
             '--content', 'Hi Bob',
             '--host', 'smtp.example.com',
+            '--port', '465',
+            '--security', 'ssl',
             '--login',
             '--user', 'alice',
         ]
@@ -120,12 +127,56 @@ class TestMainNonIncr(unittest.TestCase):
         self.mock_send_via_smtp.assert_called_once_with(
             message=self.message,
             host='smtp.example.com',
+            port=465,
+            ssl=True,
+            starttls=False,
             login=True,
             user='alice',
-            password='mock_password',
+            password='mocked_password',
         )
 
         self.assertEqual(result, 0)
+
+    def test_full_args_not_default(self):
+        test_args = [
+            'mupp',
+            '-f', 'alice@example.com',
+            '-t', 'bob@example.com',
+            '--subject', 'Hello',
+            '--content', 'Hi Bob',
+            '--host', 'smtp.example.com',
+            '--port', '465',
+            '--security', 'none',
+            '--no-login',
+            '--user', 'cindy',
+        ]
+        with patch('sys.argv', test_args):
+            result = mupp.cli.main()
+
+        self.mock_build_message.assert_called_once_with(
+            from_address='alice@example.com',
+            to_address='bob@example.com',
+            subject='Hello',
+            content='Hi Bob',
+        )
+
+        self.mock_getpass.assert_called_once_with(
+            prompt='Enter your password: ',
+        )
+
+        self.mock_send_via_smtp.assert_called_once_with(
+            message=self.message,
+            host='smtp.example.com',
+            port=465,
+            ssl=False,
+            starttls=False,
+            login=False,
+            user='cindy',
+            password='mocked_password',
+        )
+
+        self.assertEqual(result, 0)
+
 
     def test_minimal_args(self):
         test_args = [
@@ -150,11 +201,13 @@ class TestMainNonIncr(unittest.TestCase):
 
         self.mock_send_via_smtp.assert_called_once_with(
             message=self.message,
+            port=0,
             host='smtp.example.com',
+            ssl=True,
+            starttls=False,
             login=True,
             user='alice',
-            password='mock_password',
+            password='mocked_password',
         )
 
         self.assertEqual(result, 0)
-

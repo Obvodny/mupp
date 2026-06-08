@@ -51,6 +51,16 @@ def main() -> int:
         help='SMTP server hostname or IP (e.g. smtp.example.com).'
     )
     parser.add_argument(
+        '--port',
+        default=0, type=int,
+        help='SMTP port for sending emails.'
+    )
+    parser.add_argument(
+        '--security',
+        choices=['ssl', 'starttls', 'none'], default='ssl',
+        help='The security policy to send emails.'
+    )
+    parser.add_argument(
         '--login',
         action=argparse.BooleanOptionalAction, default=True,
         help='Authenticate with the SMTP server. '
@@ -75,6 +85,15 @@ def main() -> int:
 
     args = parser.parse_args()
 
+    ssl = True
+    starttls = False
+    if args.security == 'starttls':
+        ssl = False
+        starttls = True
+    elif args.security == 'none':
+        ssl = False
+        starttls = False
+
     if not args.user:
         args.user = args.from_address.split('@')[0]
 
@@ -90,6 +109,9 @@ def main() -> int:
     mupp.send.send_via_smtp(
         message=message,
         host=args.host,
+        port=args.port,
+        ssl=ssl,
+        starttls=starttls,
         login=args.login,
         user=args.user,
         password=password,

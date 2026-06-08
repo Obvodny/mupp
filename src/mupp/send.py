@@ -40,13 +40,24 @@ def build_message(
 def send_via_smtp(
         message: email.message.EmailMessage,
         host: str, 
-        login: bool,
+        port: int = 0,
+        ssl: bool = True,
+        starttls: bool = False,
+        login: bool = False,
         user: str = '',
         password: str = '',
     ) -> None:
 
-    with smtplib.SMTP(host) as server:
-        if login:
-            server.login(user, password)
-        server.send_message(message)
+    if ssl:
+        with smtplib.SMTP_SSL(host, port) as server:
+            if login:
+                server.login(user, password)
+            server.send_message(message)
+    else:
+        with smtplib.SMTP(host, port) as server:
+            if starttls:
+                server.starttls()
+            if login:
+                server.login(user, password)
+            server.send_message(message)
 

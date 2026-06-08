@@ -30,39 +30,76 @@ class TestSendViaSmtpNonIncr(unittest.TestCase):
         self.mock_server.__enter__.return_value = self.mock_server
         self.addCleanup(patcher_smtp_class.stop)
 
-    def test_send_with_login(self):
+        patcher_smtp_ssl_class = patch('smtplib.SMTP_SSL')
+        self.mock_smtp_ssl_class = patcher_smtp_ssl_class.start()
+        self.mock_ssl_server = self.mock_smtp_ssl_class.return_value
+        self.mock_ssl_server.__enter__.return_value = self.mock_ssl_server
+        self.addCleanup(patcher_smtp_ssl_class.stop)
+
+    def test_send_with_ssl_login(self):
 
         message = email.message.EmailMessage()
 
         mupp.send.send_via_smtp(
             message=message,
             host='smtp.example.com',
+            port=0,
+            ssl=True,
+            starttls=False,
             login=True,
             user='alice',
             password='mocked_password',
         )
 
-        self.mock_smtp_class.assert_called_once_with('smtp.example.com')
+        self.mock_smtp_ssl_class.assert_called_once_with('smtp.example.com', 0)
 
-        self.mock_server.login.assert_called_once_with(
+        self.mock_ssl_server.login.assert_called_once_with(
             'alice', 'mocked_password'
         )
-        self.mock_server.send_message.assert_called_once_with(message)
+        self.mock_ssl_server.send_message.assert_called_once_with(message)
 
-    def test_send_with_no_login(self):
+    def test_send_with_starttls_login(self):
 
         message = email.message.EmailMessage()
 
         mupp.send.send_via_smtp(
             message=message,
             host='smtp.example.com',
+            port=0,
+            ssl=False,
+            starttls=True,
+            login=True,
+            user='alice',
+            password='mocked_password',
+        )
+
+        self.mock_smtp_class.assert_called_once_with('smtp.example.com', 0)
+
+        self.mock_server.starttls.assert_called_once_with()
+        self.mock_server.login.assert_called_once_with(
+            'alice', 'mocked_password'
+        )
+        self.mock_server.starttls.assert_called_once_with()
+        self.mock_server.send_message.assert_called_once_with(message)
+
+    def test_send_with_no_ssl_no_starttls_no_login(self):
+
+        message = email.message.EmailMessage()
+
+        mupp.send.send_via_smtp(
+            message=message,
+            host='smtp.example.com',
+            port=0,
+            ssl=False,
+            starttls=False,
             login=False,
             user='alice',
             password='',
         )
 
-        self.mock_smtp_class.assert_called_once_with('smtp.example.com')
+        self.mock_smtp_class.assert_called_once_with('smtp.example.com', 0)
 
         self.mock_server.login.assert_not_called()
+        self.mock_server.starttls.assert_not_called()
         self.mock_server.send_message.assert_called_once_with(message)
 
