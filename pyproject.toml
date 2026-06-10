@@ -22,5 +22,8 @@ classifiers = [
   "Topic :: Communications :: Email :: Email Clients (MUA)",
 ]
 
+[project.optional-dependencies]
+dev = ["ruff"]
+
 [project.scripts]
 mupp = "mupp.cli:main"
