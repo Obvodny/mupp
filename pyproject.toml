@@ -27,3 +27,7 @@ dev = ["ruff"]
 
 [project.scripts]
 mupp = "mupp.cli:main"
+
+[tool.ruff]
+line-length = 79
+

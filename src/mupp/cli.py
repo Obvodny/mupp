@@ -22,80 +22,80 @@ import importlib.metadata
 
 import mupp.send
 
+
 def main() -> int:
     parser = argparse.ArgumentParser(
-        prog='mupp',
-        description='Send emails from command line.',
-        epilog='example: mupp -f alice@example.com -t bob@example.com '
-               '--host smtp.example.com --subject Hello --content "Hi Bob"',
+        prog="mupp",
+        description="Send emails from command line.",
+        epilog="example: mupp -f alice@example.com -t bob@example.com "
+        '--host smtp.example.com --subject Hello --content "Hi Bob"',
     )
     parser.add_argument(
-        '-V', '--version',
-        action='version',
-        version=importlib.metadata.version('mupp'),
+        "-V",
+        "--version",
+        action="version",
+        version=importlib.metadata.version("mupp"),
     )
     parser.add_argument(
-        '-f', '--from',
-        dest='from_address', required=True, metavar='ADDRESS',
-        help='Sender email address (e.g. alice@example.com).',
+        "-f",
+        "--from",
+        dest="from_address",
+        required=True,
+        metavar="ADDRESS",
+        help="Sender email address (e.g. alice@example.com).",
     )
     parser.add_argument(
-        '-t', '--to',
-        dest='to_address', required=True, metavar='ADDRESS',
-        help='Recipient email address (e.g. bob@example.com).'
+        "-t",
+        "--to",
+        dest="to_address",
+        required=True,
+        metavar="ADDRESS",
+        help="Recipient email address (e.g. bob@example.com).",
     )
 
     parser.add_argument(
-        '--host',
+        "--host",
         required=True,
-        help='SMTP server hostname or IP (e.g. smtp.example.com).'
+        help="SMTP server hostname or IP (e.g. smtp.example.com).",
     )
     parser.add_argument(
-        '--port',
-        default=0, type=int,
-        help='SMTP port for sending emails.'
+        "--port", default=0, type=int, help="SMTP port for sending emails."
     )
     parser.add_argument(
-        '--security',
-        choices=['ssl', 'starttls', 'none'], default='ssl',
-        help='The security policy to send emails.'
+        "--security",
+        choices=["ssl", "starttls", "none"],
+        default="ssl",
+        help="The security policy to send emails.",
     )
     parser.add_argument(
-        '--login',
-        action=argparse.BooleanOptionalAction, default=True,
-        help='Authenticate with the SMTP server. '
-             'Use --no-login to skip authentication. (default: --login)',
+        "--login",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Authenticate with the SMTP server. "
+        "Use --no-login to skip authentication. (default: --login)",
     )
     parser.add_argument(
-        '--user',
-        default='',
-        help='Username for SMTP authentication. '
-             'Defaults to the local part of --from-address (before @).',
+        "--user",
+        default="",
+        help="Username for SMTP authentication. "
+        "Defaults to the local part of --from-address (before @).",
     )
-    parser.add_argument(
-        '--subject',
-        default='',
-        help='Email subject line.'
-    )
-    parser.add_argument(
-        '--content',
-        default='',
-        help='Email body content.'
-    )
+    parser.add_argument("--subject", default="", help="Email subject line.")
+    parser.add_argument("--content", default="", help="Email body content.")
 
     args = parser.parse_args()
 
     ssl = True
     starttls = False
-    if args.security == 'starttls':
+    if args.security == "starttls":
         ssl = False
         starttls = True
-    elif args.security == 'none':
+    elif args.security == "none":
         ssl = False
         starttls = False
 
     if not args.user:
-        args.user = args.from_address.split('@')[0]
+        args.user = args.from_address.split("@")[0]
 
     message = mupp.send.build_message(
         from_address=args.from_address,
@@ -104,7 +104,7 @@ def main() -> int:
         content=args.content,
     )
 
-    password = getpass.getpass(prompt='Enter your password: ')
+    password = getpass.getpass(prompt="Enter your password: ")
 
     mupp.send.send_via_smtp(
         message=message,
@@ -118,4 +118,3 @@ def main() -> int:
     )
 
     return 0
-

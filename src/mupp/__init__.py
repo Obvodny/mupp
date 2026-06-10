@@ -1,5 +1,5 @@
 import importlib.metadata
 
-__version__ = importlib.metadata.version('mupp')
+__version__ = importlib.metadata.version("mupp")
 
-__all__ = ['cli', 'send']
+__all__ = ["cli", "send"]

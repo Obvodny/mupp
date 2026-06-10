@@ -21,32 +21,32 @@ import smtplib
 
 
 def build_message(
-        from_address: str,
-        to_address: str,
-        subject: str = '',
-        content: str = '',
-    ) -> email.message.EmailMessage:
- 
+    from_address: str,
+    to_address: str,
+    subject: str = "",
+    content: str = "",
+) -> email.message.EmailMessage:
+
     message = email.message.EmailMessage()
     message.set_content(content)
 
-    message['Subject'] = subject
-    message['From'] = from_address
-    message['To'] = to_address
+    message["Subject"] = subject
+    message["From"] = from_address
+    message["To"] = to_address
 
     return message
 
 
 def send_via_smtp(
-        message: email.message.EmailMessage,
-        host: str, 
-        port: int = 0,
-        ssl: bool = True,
-        starttls: bool = False,
-        login: bool = False,
-        user: str = '',
-        password: str = '',
-    ) -> None:
+    message: email.message.EmailMessage,
+    host: str,
+    port: int = 0,
+    ssl: bool = True,
+    starttls: bool = False,
+    login: bool = False,
+    user: str = "",
+    password: str = "",
+) -> None:
 
     if ssl:
         with smtplib.SMTP_SSL(host, port) as server:
@@ -60,4 +60,3 @@ def send_via_smtp(
             if login:
                 server.login(user, password)
             server.send_message(message)
-
