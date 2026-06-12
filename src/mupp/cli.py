@@ -56,16 +56,23 @@ def main() -> int:
     parser.add_argument(
         "--host",
         required=True,
-        help="SMTP server hostname or IP (e.g. smtp.example.com).",
+        help="SMTP server hostname or IP address (e.g. smtp.example.com).",
     )
     parser.add_argument(
-        "--port", default=0, type=int, help="SMTP port for sending emails."
+        "--port",
+        default=0,
+        type=int,
+        help="SMTP server port. 0 means use the OS default port. (default: 0)",
     )
     parser.add_argument(
         "--security",
         choices=["ssl", "starttls", "none"],
         default="ssl",
-        help="The security policy to send emails.",
+        help="Connection security mode. "
+        "'ssl' use SSL/TLS on connect; "
+        "'starttls' upgrades a plain connection via STARTTLS; "
+        "'none' uses a plain unencrypted connection. "
+        "(default: ssl)",
     )
     parser.add_argument(
         "--login",
